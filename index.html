@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI Character Designer</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial !important;
+  background:
+    radial-gradient(900px 520px at 0% 0%, rgba(255,106,204,.22), transparent 60%),
+    radial-gradient(900px 520px at 100% 10%, rgba(96,216,255,.18), transparent 55%),
+    #ffffff !important;
+  color:#111827 !important;
+}
+
+.wrap{max-width:1100px;margin:22px auto;padding:0 16px 26px}
+.header{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.header h1{font-size:30px;font-weight:900;letter-spacing:.2px;margin:0}
+.header p{margin:0;color:#4b5563;font-size:14px;line-height:1.35}
+
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+@media(max-width:940px){.grid{grid-template-columns:1fr}}
+
+.panel{
+  background: rgba(255,255,255,.82) !important;
+  border: 1px solid rgba(17,24,39,.10) !important;
+  border-radius: 18px !important;
+  padding: 14px !important;
+  box-shadow: 0 10px 30px rgba(17,24,39,.06);
+}
+
+.sectionTitle{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sectionTitle .dot{width:10px;height:10px;border-radius:999px;background:linear-gradient(90deg,#ff5bd6,#60d8ff)}
+.sectionTitle h2{margin:0;font-size:14px;font-weight:900;color:#111827}
+
+.card{
+  background:#ffffff !important;
+  border:1px solid rgba(17,24,39,.10) !important;
+  border-radius:16px !important;
+  padding:12px !important;
+}
+
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:650px){.rows{grid-template-columns:1fr}}
+
+label{display:block;font-size:12px;font-weight:800;color:#374151;margin-bottom:6px}
+
+select,input,textarea{
+  width:100% !important;
+  background:#f9fafb !important;
+  border:1px solid rgba(17,24,39,.12) !important;
+  border-radius:14px !important;
+  padding:11px 11px !important;
+  color:#111827 !important;
+  font-size:13.5px !important;
+  outline:none !important;
+}
+textarea{
+  min-height:160px !important;
+  font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace !important;
+  font-size:12.8px !important;
+  line-height:1.35 !important;
+  background:#ffffff !important;
+}
+
+.help{margin-top:8px;color:#6b7280;font-size:12px;line-height:1.35}
+.hr{height:1px;background:rgba(17,24,39,.10);margin:12px 0}
+
+.btnRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{
+  border:1px solid rgba(17,24,39,.12) !important;
+  background:#ffffff !important;
+  color:#111827 !important;
+  padding:10px 12px !important;
+  border-radius:14px !important;
+  font-size:13px !important;
+  font-weight:900 !important;
+  cursor:pointer !important;
+  box-shadow:0 6px 18px rgba(17,24,39,.06);
+}
+button.primary{
+  background:linear-gradient(90deg, rgba(255,91,214,.22), rgba(96,216,255,.22)) !important;
+  border-color:rgba(17,24,39,.14) !important;
+}
+button.small{padding:9px 10px !important;font-size:12px !important}
+
+.toggleRow{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border:1px solid rgba(17,24,39,.12);
+  background:#f9fafb;
+  padding:10px 12px;border-radius:14px;
+}
+.toggleRow span{color:#374151;font-size:12.5px;font-weight:800}
+.toggleRow input[type="checkbox"]{width:18px !important;height:18px !important;accent-color:#ff5bd6}
+
+.badge{display:flex;align-items:center;gap:8px;margin-top:10px;color:#6b7280;font-size:12px}
+.badge .ok{width:8px;height:8px;border-radius:999px;background:#10b981}
+.badge .info{width:8px;height:8px;border-radius:999px;background:#3b82f6}
+
+#copyModal{
+  position:fixed;inset:0;background:rgba(17,24,39,.55);
+  display:none;align-items:center;justify-content:center;z-index:999999;padding:18px
+}
+#copyModal .inner{
+  max-width:760px;width:100%;
+  background:#ffffff;border:1px solid rgba(17,24,39,.14);
+  border-radius:18px;padding:14px;
+  box-shadow:0 18px 50px rgba(17,24,39,.18);
+}
+#copyModal h3{margin:0 0 8px;font-size:14px;font-weight:1000}
+#copyModal p{margin:0 0 10px;color:#6b7280;font-size:12.5px;line-height:1.35}
+#copyModal textarea{min-height:200px !important}
+
+#toast{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+  background:#111827;color:#fff;padding:10px 12px;border-radius:999px;
+  font-size:13px;display:none;z-index:999999;
+  box-shadow:0 10px 24px rgba(17,24,39,.25);
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>AI Character Designer</h1>
+    <p>Create cute AI characters for content, planners, stickers, and digital products — with optional transparent cutouts + mockups.</p>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <div class="panel">
+      <div class="sectionTitle"><span class="dot"></span><h2>Character Builder</h2></div>
+
+      <div class="card">
+        <div class="rows">
+          <div>
+            <label>Character Style</label>
+            <select id="style">
+              <option value="CHIBI">Chibi / Big Head / Cute Doll</option>
+              <option value="ADULT">Adult Cute / Normal Proportions</option>
+              <option value="SEMIREAL">Semi-Real 3D / Soft Glam</option>
+            </select>
+          </div>
+
+          <div>
+            <label>How Many People?</label>
+            <select id="people">
+              <option value="SOLO">Solo (1 person)</option>
+              <option value="DUO">Duo (2 people)</option>
+              <option value="TRIO">Trio (3 people)</option>
+              <option value="GROUP">Group (4–6 people)</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Gender</label>
+            <select id="gender">
+              <option>female</option>
+              <option>male</option>
+              <option>mixed group</option>
+              <option>nonbinary</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Age Group</label>
+            <select id="age">
+              <option>adult</option>
+              <option>teen</option>
+              <option>child</option>
+              <option>mixed ages</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Character Output</label>
+            <select id="outputType">
+              <option value="CUTOUT">Character CUTOUT (transparent PNG)</option>
+              <option value="SCENE">Character in SCENE (background included)</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Variations</label>
+            <select id="count">
+              <option value="1">1</option>
+              <option value="4" selected>4</option>
+              <option value="10">10</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Skin Tone</label>
+            <select id="skin">
+              <option>very fair porcelain skin tone</option>
+              <option>fair peach skin tone</option>
+              <option>light warm beige skin tone</option>
+              <option>light olive skin tone</option>
+              <option>medium neutral skin tone</option>
+              <option>medium golden skin tone</option>
+              <option>tan warm skin tone</option>
+              <option>deep golden brown skin tone</option>
+              <option>deep rich brown skin tone</option>
+              <option>deep espresso skin tone</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Hair</label>
+            <select id="hair">
+              <option>straight sleek hair, glossy</option>
+              <option>long soft waves</option>
+              <option>wavy hair with volume</option>
+              <option>curly hair, defined ringlets</option>
+              <option>coily textured curls, natural</option>
+              <option>braids with neat parts</option>
+              <option>locs, styled neatly</option>
+              <option>short bob haircut</option>
+              <option>blunt bob with bangs</option>
+              <option>pixie cut</option>
+              <option>high ponytail</option>
+              <option>top bun / messy bun</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Outfit Preset</label>
+            <select id="outfitPreset">
+              <option>casual everyday outfit (cute and clean)</option>
+              <option>streetwear set (modern, trendy)</option>
+              <option>business casual (professional)</option>
+              <option>athleisure (sporty)</option>
+              <option>dressy glam (night out)</option>
+              <option>travel outfit (airport chic)</option>
+              <option>seasonal cozy (sweater weather)</option>
+              <option>summer outfit (cute warm-weather look)</option>
+              <option>beach / vacation outfit (sunny vibes)</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Expression Preset</label>
+            <select id="exprPreset">
+              <option>happy confident smile</option>
+              <option>soft friendly smile</option>
+              <option>boss smirk</option>
+              <option>laughing joyfully</option>
+              <option>focused creator vibe</option>
+              <option>fierce editorial expression</option>
+              <option>excited surprised look</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Custom Outfit (optional)</label>
+            <input id="outfitCustom" placeholder="Example: pink hoodie + leggings + white sneakers"/>
+          </div>
+
+          <div>
+            <label>Custom Expression (optional)</label>
+            <input id="exprCustom" placeholder="Example: playful wink, big smile"/>
+          </div>
+
+          <div>
+            <label>Pose</label>
+            <select id="pose">
+              <option>neutral standing pose</option>
+              <option>hands on hips confident</option>
+              <option>peace signs</option>
+              <option>arms open welcoming</option>
+              <option>pointing toward text area</option>
+              <option>holding a phone like a creator</option>
+              <option>walking pose</option>
+              <option>sitting pose</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Notes / Niche (optional)</label>
+            <input id="notes" placeholder="Example: travel friends / mom life / teacher / gym girl / faith"/>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <!-- PERSONALIZATION -->
+        <div class="rows">
+          <div>
+            <label>Accessories / Jewelry</label>
+            <select id="accessories">
+              <option>none</option>
+              <option>gold hoop earrings</option>
+              <option>small stud earrings</option>
+              <option>dangly earrings</option>
+              <option>multiple gold chains</option>
+              <option>single gold necklace</option>
+              <option>stacked bracelets</option>
+              <option>gold rings on both hands</option>
+              <option>watch + bracelets</option>
+              <option>glasses (clear frames)</option>
+              <option>sunglasses (fashion)</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Beauty Details</label>
+            <select id="beauty">
+              <option>natural makeup</option>
+              <option>soft glam makeup</option>
+              <option>bold lashes + gloss</option>
+              <option>matte lipstick + wing liner</option>
+              <option>cute blushy cheeks</option>
+              <option>manicure (neutral)</option>
+              <option>manicure (bright color)</option>
+              <option>French tips manicure</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Tattoos / Art (optional)</label>
+            <select id="tattoos">
+              <option>none</option>
+              <option>henna tattoo on hand</option>
+              <option>small wrist tattoo</option>
+              <option>small ankle tattoo</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Props (optional)</label>
+            <select id="props">
+              <option>none</option>
+              <option>holding a phone</option>
+              <option>holding a coffee</option>
+              <option>holding a laptop</option>
+              <option>holding shopping bags</option>
+              <option>holding a suitcase</option>
+              <option>holding a planner</option>
+            </select>
+          </div>
+
+          <div style="grid-column:1 / -1;">
+            <label>Extra Custom Details (optional)</label>
+            <input id="details" placeholder="Example: heart-shaped purse, gold nose ring, freckles, dimples, headband, etc."/>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="rows">
+          <div>
+            <label>Include Text Overlay?</label>
+            <div class="toggleRow">
+              <span>Turn ON if you want headline text in the image.</span>
+              <input id="includeText" type="checkbox"/>
+            </div>
+            <div class="help">Tip: AI text can be hit or miss. Many creators add text in Canva.</div>
+          </div>
+
+          <div>
+            <label>Scene Template (only used if Output = SCENE)</label>
+            <select id="template">
+              <option value="WHITE">Clean White Studio</option>
+              <option value="NEON">Neon Gradient + Shapes</option>
+              <option value="MAG">Magazine Cover Layout</option>
+              <option value="PLANNER">Planner Page Background</option>
+              <option value="CAL">Calendar / Schedule Background</option>
+              <option value="DESK">Creator Desk Flatlay</option>
+              <option value="PHONE">Phone Screen / Social Post Background</option>
+              <option value="STICKER">Sticker Sheet Background</option>
+              <option value="JOURNAL">Journal / Notebook Background</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Headline (optional)</label>
+            <input id="headline" placeholder="Example: One image → unlimited products"/>
+          </div>
+
+          <div>
+            <label>Subtext (optional)</label>
+            <input id="subtext" placeholder="Example: Create once. Remix forever."/>
+          </div>
+
+          <div style="grid-column:1 / -1;">
+            <label>Scene / Background (optional — always available)</label>
+            <input id="bgAny" placeholder="Example: soft pastel bokeh, cozy shelves, minimal desk, airport blur, planner page, etc."/>
+            <div class="help">If Output = CUTOUT, we force transparent background.</div>
+          </div>
+        </div>
+
+        <div class="btnRow">
+          <button class="primary" onclick="generate()">Generate</button>
+          <button onclick="randomize()">Randomize</button>
+          <button class="small" onclick="resetAll()">Reset</button>
+        </div>
+
+        <div class="badge"><span class="ok"></span> Buttons use inline clicks (best for embedded pages).</div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="panel">
+      <div class="sectionTitle"><span class="dot"></span><h2>Outputs</h2></div>
+
+      <div class="card">
+        <label>Character Image Prompts</label>
+        <textarea id="outImage" readonly></textarea>
+        <div class="btnRow">
+          <button class="small" onclick="copyOut('outImage','Character prompts')">Copy Character Prompts</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <label>Mockup Prompts (optional)</label>
+        <textarea id="outMock" readonly></textarea>
+        <div class="btnRow">
+          <button class="small" onclick="copyOut('outMock','Mockup prompts')">Copy Mockup Prompts</button>
+        </div>
+      </div>
+
+      <div class="badge"><span class="info"></span> If clipboard is blocked, a manual copy box pops up.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Copy Fallback Modal -->
+<div id="copyModal">
+  <div class="inner">
+    <h3 id="copyTitle">Copy</h3>
+    <p>If clipboard is blocked inside the embed: tap inside the box → Select All → Copy.</p>
+    <textarea id="copyBox" readonly></textarea>
+    <div class="btnRow" style="margin-top:10px;">
+      <button class="primary" onclick="selectAllCopyBox()">Select All</button>
+      <button onclick="closeCopyModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Copied!</div>
+
+<script>
+/* Compatibility-first JS (no template literals) */
+function $(id){ return document.getElementById(id); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+var CAMERA = [
+  "TikTok vertical 9:16, full-body, centered, sharp focus",
+  "TikTok vertical 9:16, mid-body, clean framing, sharp focus",
+  "TikTok vertical 9:16, close-up portrait, crisp details, sharp focus",
+  "TikTok vertical 9:16, 3/4 angle, studio lighting, crisp details"
+];
+
+var BG = {
+  WHITE: ["clean white studio background, soft shadow, minimal"],
+  NEON: ["bright gradient background with subtle neon shapes, clean"],
+  MAG: ["editorial magazine cover background, bold gradient, soft bokeh"],
+  PLANNER: ["neutral planner page background, faint grid paper texture, minimal"],
+  CAL: ["calendar/schedule page background with faint boxes, clean minimal"],
+  DESK: ["creator desk flatlay: notebook, pen, coffee, soft daylight, minimal"],
+  PHONE: ["social post / phone screen background, clean, minimal props"],
+  STICKER: ["sticker sheet background, clean workspace, subtle paper texture"],
+  JOURNAL: ["journal/notebook background with paper texture and minimal stationery"]
+};
+
+var MOCKS = [
+  "phone case mockup showing the character artwork printed on the back (realistic)",
+  "planner cover mockup (spiral bound) featuring the character artwork (realistic)",
+  "sticker sheet mockup on a desk at a slight angle, realistic sticker paper texture",
+  "journal cover mockup featuring the character artwork (realistic print texture)",
+  "digital product mockup set: 3D box + planner cover + sticker sheet, clean layout"
+];
+
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  if(window.__toastTimer) clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(function(){ t.style.display="none"; }, 950);
+}
+
+function styleRules(styleKey){
+  if(styleKey==="CHIBI"){
+    return "High-end glossy 3D chibi character: big head, cute proportions, large expressive eyes, small body, doll-like style.";
+  }
+  if(styleKey==="ADULT"){
+    return "High-end glossy 3D character with NORMAL adult proportions (NOT chibi): realistic head-to-body ratio (approx 1:7), adult facial proportions, elegant silhouette, still cute but NOT big-head.";
+  }
+  return "High-end semi-real 3D stylized realism: soft glam, realistic proportions (NOT chibi), premium details, polished shading.";
+}
+
+function peopleRules(people){
+  if(people==="SOLO") return "one person only";
+  if(people==="DUO") return "two people together (cohesive matching style)";
+  if(people==="TRIO") return "three people together (cohesive matching style)";
+  return "a group of 4–6 people together (cohesive matching style)";
+}
+
+function getBackground(outputType, templateKey, bgAny){
+  if(outputType==="CUTOUT"){
+    return "transparent background (PNG cutout), no environment, crisp edges";
+  }
+  var base = (BG[templateKey] && BG[templateKey][0]) ? BG[templateKey][0] : BG.WHITE[0];
+  var custom = (bgAny && bgAny.replace(/\s+/g," ").trim()) ? bgAny.replace(/\s+/g," ").trim() : "";
+  return custom ? (base + "; plus: " + custom) : base;
+}
+
+function buildCharacterPrompt(opts, i){
+  var cam = CAMERA[i % CAMERA.length];
+  var outfit = (opts.outfitCustom && opts.outfitCustom.trim()) ? opts.outfitCustom.trim() : opts.outfitPreset;
+  var expr = (opts.exprCustom && opts.exprCustom.trim()) ? opts.exprCustom.trim() : opts.exprPreset;
+
+  var bg = getBackground(opts.outputType, opts.templateKey, opts.bgAny);
+
+  var antiChibi = (opts.styleKey==="ADULT" || opts.styleKey==="SEMIREAL")
+    ? "IMPORTANT: Do NOT use chibi proportions. Do NOT oversize the head."
+    : "";
+
+  var textBlock = "No text overlay. (If text appears, remove it.)";
+  if(opts.includeText && opts.outputType==="SCENE" && (opts.headline || opts.subtext)){
+    textBlock =
+      "Optional text overlay (only if clean and readable):\n" +
+      "Headline: \"" + (opts.headline || "") + "\"\n" +
+      "Subtext: \"" + (opts.subtext || "") + "\"\n" +
+      "Typography: clean, high contrast, mobile-readable, do not cover faces.";
+  }
+
+  var niche = (opts.notes && opts.notes.trim()) ? ("Notes: " + opts.notes.trim() + ".") : "";
+  var groupSpec = "People: " + peopleRules(opts.people) + ". Gender: " + opts.gender + ". Age: " + opts.age + ".";
+
+  var personal =
+    "Accessories: " + opts.accessories + ". " +
+    "Beauty details: " + opts.beauty + ". " +
+    "Tattoos/art: " + opts.tattoos + ". " +
+    "Props: " + opts.props + ". " +
+    (opts.details && opts.details.trim() ? ("Extra details: " + opts.details.trim() + ".") : "");
+
+  return (
+    "VARIATION " + (i+1) + ":\n" +
+    "Create a " + cam + ".\n" +
+    groupSpec + "\n" +
+    "Skin tone: " + opts.skin + ".\n" +
+    "Hair: " + opts.hair + ".\n" +
+    "Outfit: " + outfit + ".\n" +
+    "Expression: " + expr + ".\n" +
+    "Pose: " + opts.pose + ".\n\n" +
+    styleRules(opts.styleKey) + "\n" +
+    antiChibi + "\n\n" +
+    personal + "\n\n" +
+    "Background: " + bg + ".\n\n" +
+    "Ultra high-res, crisp edges, clean hands, professional finish.\n" +
+    niche + "\n\n" +
+    textBlock
+  ).replace(/\n{3,}/g,"\n\n").trim();
+}
+
+function buildMockupPrompt(opts, i){
+  var mock = pick(MOCKS);
+  var bg = pick([BG.DESK[0], BG.PLANNER[0], BG.JOURNAL[0]]);
+  var assetNote = (opts.outputType==="CUTOUT")
+    ? "Use the character CUTOUT artwork placed onto the mockup surface cleanly."
+    : "Use the generated character artwork placed onto the mockup surface cleanly.";
+
+  return (
+    "MOCKUP " + (i+1) + ":\n" +
+    "Create a realistic product mockup image (TikTok 9:16).\n" +
+    "Scene: " + bg + ".\n" +
+    "Mockup type: " + mock + ".\n" +
+    assetNote + "\n" +
+    "Lighting: soft daylight, realistic shadows, crisp focus.\n" +
+    "No brand logos. No watermarks. No extra text."
+  ).trim();
+}
+
+function generate(){
+  var opts = {
+    styleKey: $("style").value,
+    people: $("people").value,
+    gender: $("gender").value,
+    age: $("age").value,
+    outputType: $("outputType").value,
+    skin: $("skin").value,
+    hair: $("hair").value,
+    outfitPreset: $("outfitPreset").value,
+    outfitCustom: $("outfitCustom").value,
+    exprPreset: $("exprPreset").value,
+    exprCustom: $("exprCustom").value,
+    pose: $("pose").value,
+    notes: $("notes").value,
+    includeText: $("includeText").checked,
+    headline: $("headline").value || "",
+    subtext: $("subtext").value || "",
+    templateKey: $("template").value,
+    bgAny: $("bgAny").value || "",
+    accessories: $("accessories").value,
+    beauty: $("beauty").value,
+    tattoos: $("tattoos").value,
+    props: $("props").value,
+    details: $("details").value || ""
+  };
+
+  var n = parseInt($("count").value,10) || 4;
+
+  var imgs = [];
+  var mocks = [];
+  for(var i=0;i<n;i++){
+    imgs.push(buildCharacterPrompt(opts,i));
+    mocks.push(buildMockupPrompt(opts,i));
+  }
+
+  $("outImage").value = imgs.join("\n\n");
+  $("outMock").value = mocks.join("\n\n");
+  toast("Generated!");
+}
+
+function randomize(){
+  function pickSelect(id){
+    var el = $(id);
+    el.selectedIndex = Math.floor(Math.random()*el.options.length);
+  }
+  pickSelect("style");
+  pickSelect("people");
+  pickSelect("gender");
+  pickSelect("age");
+  pickSelect("outputType");
+  pickSelect("skin");
+  pickSelect("hair");
+  pickSelect("outfitPreset");
+  pickSelect("exprPreset");
+  pickSelect("pose");
+  pickSelect("count");
+  pickSelect("template");
+  pickSelect("accessories");
+  pickSelect("beauty");
+  pickSelect("tattoos");
+  pickSelect("props");
+
+  $("includeText").checked = (Math.random() > 0.75);
+  var headlines = [
+    "One image → unlimited products",
+    "Stop overthinking. Start creating.",
+    "Create once. Remix forever.",
+    "This is your sign to start today.",
+    "Cute content sells.",
+    "Make it once. Sell it many ways."
+  ];
+  $("headline").value = pick(headlines);
+  $("subtext").value = "";
+  $("outfitCustom").value = "";
+  $("exprCustom").value = "";
+  $("bgAny").value = "";
+  $("notes").value = "";
+  $("details").value = "";
+  generate();
+}
+
+function resetAll(){
+  $("style").value="CHIBI";
+  $("people").value="SOLO";
+  $("gender").value="female";
+  $("age").value="adult";
+  $("outputType").value="CUTOUT";
+  $("skin").selectedIndex=6;
+  $("hair").selectedIndex=1;
+  $("outfitPreset").selectedIndex=0;
+  $("exprPreset").selectedIndex=0;
+  $("outfitCustom").value="";
+  $("exprCustom").value="";
+  $("pose").selectedIndex=0;
+  $("notes").value="";
+  $("includeText").checked=false;
+  $("headline").value="";
+  $("subtext").value="";
+  $("template").value="WHITE";
+  $("bgAny").value="";
+  $("count").value="4";
+  $("accessories").selectedIndex=0;
+  $("beauty").selectedIndex=0;
+  $("tattoos").selectedIndex=0;
+  $("props").selectedIndex=0;
+  $("details").value="";
+  $("outImage").value="";
+  $("outMock").value="";
+  toast("Reset.");
+}
+
+/* Copy w/ fallback modal */
+function openCopyModal(){ $("copyModal").style.display="flex"; }
+function closeCopyModal(){ $("copyModal").style.display="none"; }
+function selectAllCopyBox(){
+  var ta = $("copyBox");
+  ta.focus(); ta.select();
+  try{ document.execCommand("copy"); toast("Copied!"); }catch(e){}
+}
+
+function copyOut(id,title){
+  var txt = ($(id).value || "");
+  if(!txt.replace(/\s+/g,"").trim()){ toast("Nothing to copy."); return; }
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){
+      toast("Copied!");
+    }).catch(function(){
+      $("copyTitle").textContent = "Copy: " + title;
+      $("copyBox").value = txt;
+      openCopyModal();
+    });
+  }else{
+    $("copyTitle").textContent = "Copy: " + title;
+    $("copyBox").value = txt;
+    openCopyModal();
+  }
+}
+</script>
+</body>
+</html>
